@@ -134,6 +134,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   .key.back:hover{filter:brightness(1.05)}
   .key.back svg{width:26px;height:26px;display:block}
   .kb-row .half{grid-column:span 1}
+  .kb-row .half.h3{grid-column:span 3}
   .legend{display:flex;align-items:center;gap:16px;margin-top:10px;padding:0 4px;font-size:13px;color:#6b4526;font-weight:700;font-family:var(--round)}
   .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line)}
   .legend .g{background:#79c24e} .legend .y{background:#f2c14e} .legend .r{background:#e0603f}
@@ -1081,15 +1082,9 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
     const hL = document.createElement("div"); hL.className = "half"; r2.appendChild(hL);
     [...ROWS[1]].forEach(ch => r2.appendChild(makeKey(ch, ch === "f" || ch === "j" ? "bump" : "")));
     const hR = document.createElement("div"); hR.className = "half"; r2.appendChild(hR);
-    const hl3 = document.createElement("div"); hl3.className = "half"; r3.appendChild(hl3);
+    const hl3 = document.createElement("div"); hl3.className = "half h3"; r3.appendChild(hl3);
     [...ROWS[2]].forEach(ch => r3.appendChild(makeKey(ch)));
-    const back = document.createElement("button");
-    back.type = "button"; back.className = "key back"; back.dataset.k = "back";
-    back.setAttribute("aria-label", "退格");
-    back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff4dc" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5h9.2a2.3 2.3 0 0 1 2.3 2.3v8.4a2.3 2.3 0 0 1-2.3 2.3H9.5L3 12.5l6.5-7z"/><path d="M12.6 9.6l5 4.8M17.6 9.6l-5 4.8"/></svg>';
-    back.addEventListener("click", ev => ev.preventDefault());
-    bindPress(back, () => backspace(), "back");
-    r3.appendChild(back);
+    const hr3 = document.createElement("div"); hr3.className = "half h3"; r3.appendChild(hr3);
   }
 
   function flashKey(ch, grade) {
