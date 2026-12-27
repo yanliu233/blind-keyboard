@@ -134,6 +134,12 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   .key.back:hover{filter:brightness(1.05)}
   .key.back svg{width:26px;height:26px;display:block}
   .kb-row .half{grid-column:span 1}
+  /* 打错后短暂显示键帽字母 */
+  .key::before{content:attr(data-k);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    text-transform:uppercase;font-family:var(--round);font-weight:900;font-size:clamp(15px,4.3vw,19px);color:#8a5a2e;
+    opacity:0;transform:scale(.55);transition:opacity .16s ease,transform .18s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+  .keyboard.show-letters .key::before{opacity:1;transform:scale(1);transition-delay:calc(var(--li,0) * 12ms)}
+  .keyboard.show-letters .key{filter:brightness(1.03)}
   .kb-row .half.h3{grid-column:span 3}
   .legend{display:flex;align-items:center;gap:16px;margin-top:10px;padding:0 4px;font-size:13px;color:#6b4526;font-weight:700;font-family:var(--round)}
   .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line)}
@@ -1085,6 +1091,16 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
     const hl3 = document.createElement("div"); hl3.className = "half h3"; r3.appendChild(hl3);
     [...ROWS[2]].forEach(ch => r3.appendChild(makeKey(ch)));
     const hr3 = document.createElement("div"); hr3.className = "half h3"; r3.appendChild(hr3);
+    Object.keys(keyEls).forEach((k, i) => keyEls[k].style.setProperty("--li", String(i)));
+  }
+
+  let lettersTimer = null;
+  function revealLetters(ms) {
+    const kb = document.querySelector(".keyboard");
+    if (!kb) return;
+    kb.classList.remove("show-letters"); void kb.offsetWidth; kb.classList.add("show-letters");
+    clearTimeout(lettersTimer);
+    lettersTimer = setTimeout(() => kb.classList.remove("show-letters"), ms || 1600);
   }
 
   function flashKey(ch, grade) {
@@ -1107,6 +1123,8 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   }
 
   function newWord() {
+    clearTimeout(lettersTimer);
+    const kbL = document.querySelector(".keyboard"); if (kbL) kbL.classList.remove("show-letters");
     clearTimeout(nextTimer);
     locked = false;
     pendingNext = false;
@@ -1191,6 +1209,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
     flashKey(ch, grade);
     playClack(false, 0.5);
     playSfx(SND.laugh, 0.96, 0.66, 28);
+    revealLetters(1600);
     mistakes++;
     wrongKeys++;
     bombMeter = (bombMeter % BOMB_MAX) + 1;
