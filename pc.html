@@ -503,6 +503,18 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   let letters = [], boxEls = [], entries = [], idx = 0, locked = false;
   let lastW = "";
   let soundOn = true, audioCtx = null;
+  // ---------- 背景音乐 BGM（循环，跟随音效开关） ----------
+  const bgm = new Audio("bgm/farm_bgm.mp3");
+  bgm.loop = true; bgm.preload = "auto"; bgm.volume = 0.3;
+  const BGM_BASE = 0.3;
+  function startBgm() {
+    if (!soundOn) return;
+    try {
+      bgm.volume = BGM_BASE;
+      if (bgm.paused) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); }
+    } catch {}
+  }
+  function pauseBgm() { try { if (!bgm.paused) bgm.pause(); } catch {} }
   const session = { words: 0, perfect: 0, hits: 0, total: 0 };
 
   // ---------- 农场小伙伴事件状态 ----------
@@ -598,6 +610,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   // 每个手势都会调用：保证音频可用；context 不健康就在这次手势里当场重建
   function unlockAudio() {
     audioUnlocked = true;
+    startBgm();
     const ctx0 = audioCtx;
     if (audioDirty) {
       audioDirty = false;
@@ -628,11 +641,13 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   })();
   ["pointerdown", "touchstart", "touchend", "keydown"].forEach(ev => window.addEventListener(ev, unlockAudio, { passive: true }));
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { audioDirty = true; }
-    else { softResume(); }
+    if (document.hidden) { audioDirty = true; pauseBgm(); }
+    else { softResume(); startBgm(); }
   });
-  window.addEventListener("pagehide", () => { audioDirty = true; });
-  window.addEventListener("pageshow", () => { audioDirty = true; softResume(); });
+  window.addEventListener("pagehide", () => { audioDirty = true; pauseBgm(); });
+  window.addEventListener("pageshow", () => { audioDirty = true; softResume(); startBgm(); });
+  window.addEventListener("blur", () => { pauseBgm(); });
+  window.addEventListener("focus", () => { if (document.visibilityState === "visible") startBgm(); });
   window.addEventListener("focus", () => { if (document.visibilityState === "visible") softResume(); });
 
   function playSfxFallback(name, rate, vol) {
@@ -1310,7 +1325,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   $("soundBtn").addEventListener("click", () => {
     soundOn = !soundOn;
     $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
-    if (soundOn) unlockAudio();
+    if (soundOn) { unlockAudio(); startBgm(); } else { pauseBgm(); }
   });
 
   window.addEventListener("keydown", e => {
