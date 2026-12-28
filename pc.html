@@ -285,7 +285,8 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   .bomb-fx.boom .boom-white{animation:boomWhite .4s ease-out forwards}
   @keyframes boomWhite{0%{opacity:0}8%{opacity:.96}24%{opacity:.88}100%{opacity:0}}
   .bomb-body{position:absolute;left:50%;top:40%;width:82px;height:82px;margin:-41px 0 0 -41px;opacity:0}
-  .bomb-fx.show .bomb-body{opacity:1;animation:bombDrop .52s cubic-bezier(.32,.9,.4,1) forwards, bombJig .13s ease-in-out .52s 3}
+  .bomb-fx.show .bomb-body{opacity:1;animation:bombDrop .38s cubic-bezier(.32,.9,.4,1) forwards, bombJig .1s ease-in-out .38s 2}
+  .bomb-fx.out{opacity:0;transition:opacity .4s ease}
   .bomb-fx.boom .bomb-body{animation:boomGone .34s ease-in forwards}
   @keyframes bombDrop{0%{transform:translate(0,-78vh) rotate(-32deg) scale(.78)}80%{transform:translate(0,7px) rotate(2deg) scale(1.08,.9)}90%{transform:translate(0,-12px) rotate(-3deg) scale(.97,1.05)}100%{transform:none}}
   @keyframes bombJig{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-2.5px)}}
@@ -322,7 +323,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   .bomb-line{position:absolute;left:50%;top:6.5%;width:max-content;max-width:90%;white-space:normal;text-align:center;opacity:0;
     font-family:var(--round);font-weight:900;font-size:15px;line-height:1.35;color:#fff;background:linear-gradient(180deg,#c8231a,#7c0f0f);
     border:3px solid #3a0a06;padding:4px 12px;border-radius:12px;box-shadow:0 4px 0 rgba(30,5,0,.45);text-shadow:0 1px 0 rgba(0,0,0,.5)}
-  .bomb-fx.boom .bomb-line{animation:bombLineIn .45s cubic-bezier(.3,1.6,.5,1) .36s forwards, bombLineOut .32s ease-in 2.0s forwards}
+  .bomb-fx.boom .bomb-line{animation:bombLineIn .4s cubic-bezier(.3,1.6,.5,1) .22s forwards, bombLineOut .32s ease-in 1.75s forwards}
   @keyframes bombLineIn{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}70%{opacity:1;transform:translate(-50%,-4px) scale(1.07)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
   @keyframes bombLineOut{to{opacity:0;transform:translate(-50%,10px) scale(.9)}}
   .app.shake,.card.shake{animation:appShake .62s linear}
@@ -901,7 +902,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
     const isSmall = W < 700;
     const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const isLite = isSmall && isIOS;
-    const scale = isLite ? 0.55 : (isSmall ? 0.85 : Math.min(2, window.devicePixelRatio || 1));
+    const scale = isLite ? 0.72 : (isSmall ? 0.85 : Math.min(2, window.devicePixelRatio || 1));
     cv.width = Math.max(120, Math.round(W * scale)); cv.height = Math.max(200, Math.round(H * scale));
     cv.style.width = W + "px"; cv.style.height = H + "px";
     const ctx = cv.getContext("2d");
@@ -910,7 +911,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
     const spr = getBoomSprites();
     const rnd = (a, b) => a + Math.random() * (b - a);
     const parts = [];
-    const NF = isLite ? 34 : (isSmall ? 52 : 110), NS = isLite ? 26 : (isSmall ? 46 : 100);
+    const NF = isLite ? 40 : (isSmall ? 52 : 110), NS = isLite ? 30 : (isSmall ? 46 : 100);
     for (let i = 0; i < NF; i++) {
       const a = rnd(0, Math.PI * 2), sp = rnd(50, 280) * (Math.random() < 0.3 ? 2.3 : 1);
       parts.push({ t: "fire", x: cx + rnd(-6, 6), y: cy + rnd(-6, 6), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.86 - rnd(0, 70), r: rnd(9, 30), life: rnd(0.3, 0.85), age: 0, drag: rnd(2.8, 4.6) });
@@ -919,15 +920,15 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
       const a = rnd(0, Math.PI * 2), sp = rnd(280, 1050);
       parts.push({ t: "spark", x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - rnd(40, 240), life: rnd(0.38, 0.95), age: 0, w: rnd(1, 2.4), drag: rnd(0.8, 1.7) });
     }
-    for (let i = 0, NE = isLite ? 8 : (isSmall ? 14 : 24); i < NE; i++) {
+    for (let i = 0, NE = isLite ? 10 : (isSmall ? 14 : 24); i < NE; i++) {
       const a = rnd(0, Math.PI * 2), sp = rnd(30, 180);
-      parts.push({ t: "ember", x: cx + rnd(-8, 8), y: cy + rnd(-8, 8), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.7 - rnd(20, 110), r: rnd(4, 9), life: rnd(0.8, 1.5), age: 0, drag: 0.8 });
+      parts.push({ t: "ember", x: cx + rnd(-8, 8), y: cy + rnd(-8, 8), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.7 - rnd(30, 130), r: rnd(4, 9), life: rnd(1.0, 1.8), age: 0, drag: 0.7 });
     }
-    for (let i = 0, NSm = isLite ? 7 : (isSmall ? 11 : 20); i < NSm; i++) {
+    for (let i = 0, NSm = isLite ? 8 : (isSmall ? 11 : 20); i < NSm; i++) {
       const a = rnd(0, Math.PI * 2), sp = rnd(15, 100);
-      parts.push({ t: "smoke", x: cx + Math.cos(a) * rnd(0, 30), y: cy + Math.sin(a) * rnd(0, 24), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6 - rnd(18, 70), r: rnd(24, 46), grow: rnd(26, 62), life: rnd(1.2, 2.1), age: 0, drag: 1.3, delay: rnd(0.08, 0.3) });
+      parts.push({ t: "smoke", x: cx + Math.cos(a) * rnd(0, 30), y: cy + Math.sin(a) * rnd(0, 24), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6 - rnd(30, 95), r: rnd(22, 42), grow: rnd(24, 58), life: rnd(1.4, 2.3), age: 0, drag: 0.9, delay: rnd(0.06, 0.24) });
     }
-    for (let i = 0, NC = isLite ? 5 : (isSmall ? 8 : 14); i < NC; i++) {
+    for (let i = 0, NC = isLite ? 6 : (isSmall ? 8 : 14); i < NC; i++) {
       const a = rnd(0, Math.PI * 2), sp = rnd(140, 540);
       parts.push({ t: "chunk", x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.8 - rnd(60, 210), r: rnd(2, 4.4), rot: rnd(0, 6), vr: rnd(-11, 11), life: rnd(0.7, 1.3), age: 0, drag: 0.95 });
     }
@@ -1018,7 +1019,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
     const shk = document.querySelector(".card");
     bombFx.classList.remove("show", "boom"); void bombFx.offsetWidth;
     bombFx.classList.add("show");
-    playSfx("bombFuse", 0.8, 0.55, 0);
+    playSfx("bombFuse", 1.15, 0.55, 0);
     buzz([10, 20, 10]);
     bombT1 = setTimeout(() => {
       bombFx.classList.add("boom");
@@ -1027,11 +1028,14 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
       setTimeout(() => playSfx("memeBelial", 1, 0.85, 0), 420);
       buzz([90, 50, 110]);
       runBoomCanvas();
-    }, 640);
+    }, 480);
     bombT2 = setTimeout(() => {
-      bombFx.classList.remove("show", "boom");
+      bombFx.classList.add("out");
       if (shk) shk.classList.remove("shake");
-    }, 2600);
+    }, 2000);
+    setTimeout(() => {
+      bombFx.classList.remove("show", "boom", "out");
+    }, 2450);
   }
   function witnessFanfare() {
     [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => tone(f, 0.16, 0.05, "triangle"), i * 110));
