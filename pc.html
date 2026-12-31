@@ -410,6 +410,8 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
         <button type="button" class="theme-opt" data-theme="band" role="menuitem"><span class="t-ico">🎪</span><span>农场合唱<small>第一排鸭 · 第二排猫 · 第三排小鸡</small></span></button>
         <button type="button" class="theme-opt" data-theme="zoo" role="menuitem"><span class="t-ico">🐾</span><span>随机动物园<small>26 键各住一只小动物</small></span></button>
         <button type="button" class="theme-opt" data-theme="meme" role="menuitem"><span class="t-ico">🐉</span><span>猎奇彩蛋<small>咕咕嘎嘎 · 贝利亚 · 抽象怪声</small></span></button>
+    <div class="tp-title" style="margin-top:2px">背景音乐</div>
+    <button type="button" class="theme-opt tp-bgm" id="bgmToggle" role="menuitem" aria-pressed="true"><span class="t-ico">🎵</span><span>背景音乐：<b id="bgmState">开</b><small id="bgmHint">循环播放牧场小调</small></span></button>
       </div>
     </div>
   </header>
@@ -510,6 +512,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
     if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))
       document.documentElement.classList.add("ios");
   } catch {}
+  const IS_IOS = document.documentElement.classList.contains("ios");
   const wordEl = $("word"), boxesEl = $("boxes"), capEl = $("caption");
   let nextTimer = null;
   let pendingNext = false;
@@ -521,6 +524,10 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   let soundOn = true, audioCtx = null;
   // ---------- 背景音乐 BGM：WebAudio 缓冲循环（不用 <audio>，iOS 上更稳） ----------
   const BGM_BASE = 0.3;
+  let bgmOn = (() => {
+    try { const v = localStorage.getItem("blank26-bgm"); if (v === "0" || v === "off") return false; if (v === "1" || v === "on") return true; } catch {}
+    return !IS_IOS;   // iPhone 上默认关背景音乐（常开音频会让 iOS Safari 掉帧），可在面板里手动开
+  })();
   let bgmBuffer = null, bgmSrc = null, bgmGain = null, bgmOffset = 0, bgmStartAt = 0, bgmLoading = false;
   let bgmArrayBuffer = null, bgmDecodeSeq = 0;
   function loadBgm() {
@@ -547,7 +554,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
     } catch {}
   }
   function startBgm() {
-    if (!soundOn || !bgmBuffer) return;
+    if (!soundOn || !bgmOn || !bgmBuffer) return;
     const ctx = ensureCtx(); if (!ctx) return;
     try {
       if (ctx.state !== "running") { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); }
@@ -707,7 +714,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   (function preloadSounds() {
     const ctx = ensureCtx();
     decodeInto(ctx);
-    loadBgm();
+    if (bgmOn) loadBgm();
     // 兜底池：HTMLAudio 按需创建（不在启动时预建大量 Audio，iPhone 启动更轻）
     Object.keys(SOUND_SRC).forEach(name => { audioPools[name] = []; });
   })();
@@ -821,7 +828,7 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   }
   themeBtn.addEventListener("click", ev => { ev.stopPropagation(); unlockAudio(); toggleThemePop(); });
   themePop.addEventListener("click", ev => ev.stopPropagation());
-  themePop.querySelectorAll(".theme-opt").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.theme)));
+  themePop.querySelectorAll(".theme-opt[data-theme]").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.theme)));
   document.addEventListener("pointerdown", ev => {
     if (!themePop.classList.contains("open")) return;
     if (themePop.contains(ev.target) || themeBtn.contains(ev.target)) return;
@@ -1422,6 +1429,21 @@ if (!/[?&]pc=1/.test(location.search) && matchMedia('(max-width: 700px), (pointe
   });
 
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { unlockAudio(); armIdle(); } });
+
+  const bgmToggleBtn = $("bgmToggle"), bgmStateEl = $("bgmState"), bgmHintEl = $("bgmHint");
+  function renderBgmUI() {
+    if (bgmStateEl) bgmStateEl.textContent = bgmOn ? "开" : "关";
+    if (bgmHintEl) bgmHintEl.textContent = bgmOn ? "循环播放牧场小调 · 点一下关闭" : (IS_IOS ? "iPhone 关掉音乐更流畅 · 点一下打开" : "已关闭 · 点一下打开");
+    if (bgmToggleBtn) { bgmToggleBtn.classList.toggle("sel", bgmOn); bgmToggleBtn.setAttribute("aria-pressed", bgmOn ? "true" : "false"); }
+  }
+  if (bgmToggleBtn) bgmToggleBtn.addEventListener("click", () => {
+    bgmOn = !bgmOn;
+    try { localStorage.setItem("blank26-bgm", bgmOn ? "1" : "0"); } catch {}
+    renderBgmUI();
+    if (bgmOn) { unlockAudio(); loadBgm(); startBgm(); } else { pauseBgm(); }
+    tone(bgmOn ? 660 : 440, 0.06, 0.03);
+  });
+  renderBgmUI();
 
   buildKeyboard();
   newWord();
